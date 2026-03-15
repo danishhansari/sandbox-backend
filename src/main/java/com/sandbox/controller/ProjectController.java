@@ -2,15 +2,13 @@ package com.sandbox.controller;
 
 
 import com.sandbox.service.ProjectService;
+import com.sandbox.util.FileNode;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.io.File;
+import java.util.*;
 
 @RestController
 @CrossOrigin("*")
@@ -31,4 +29,18 @@ public class ProjectController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+
+
+    @GetMapping("api/{projectId}")
+    public ResponseEntity<FileNode> fileTree(
+            @PathVariable String projectId,
+            @RequestParam(required = false) String path) {
+
+        File base = new File(System.getProperty("user.dir"), "projects/" + projectId);
+        File dir = path == null ? base : new File(base, path);
+
+        FileNode tree = projectService.buildTree(dir, path == null ? "" : path);
+
+        return ResponseEntity.ok(tree);
+    }
 }

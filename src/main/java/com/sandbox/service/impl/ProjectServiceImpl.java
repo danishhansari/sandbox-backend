@@ -1,9 +1,11 @@
 package com.sandbox.service.impl;
 
 import com.sandbox.service.ProjectService;
+import com.sandbox.util.FileNode;
 import org.springframework.stereotype.Service;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.file.Files;
@@ -61,4 +63,24 @@ public class ProjectServiceImpl implements ProjectService {
         return projectId;
     }
 
+
+        public FileNode buildTree(File file, String relativePath) {
+            FileNode node = new FileNode(
+                    file.getName(),
+                    relativePath
+            );
+
+            if (file.isDirectory()) {
+                File[] files = file.listFiles();
+                if (files != null) {
+                    for (File child : files) {
+                        node.addChild(
+                                buildTree(child, relativePath + "/" + child.getName())
+                        );
+                    }
+                }
+            }
+
+            return node;
+        }
 }
