@@ -1,6 +1,7 @@
 package com.sandbox.controller;
 
 
+import com.sandbox.dto.ProjectTreeDTO;
 import com.sandbox.service.ProjectService;
 import com.sandbox.util.FileNode;
 import org.springframework.http.HttpStatus;
@@ -11,6 +12,7 @@ import java.io.File;
 import java.util.*;
 
 @RestController
+@RequestMapping("/projects")
 @CrossOrigin("*")
 public class ProjectController {
 
@@ -31,8 +33,8 @@ public class ProjectController {
 
 
 
-    @GetMapping("api/{projectId}")
-    public ResponseEntity<FileNode> fileTree(
+    @GetMapping("/{projectId}/tree")
+    public ResponseEntity<ProjectTreeDTO<FileNode>> fileTree(
             @PathVariable String projectId,
             @RequestParam(required = false) String path) {
 
@@ -41,6 +43,9 @@ public class ProjectController {
 
         FileNode tree = projectService.buildTree(dir, path == null ? "" : path);
 
-        return ResponseEntity.ok(tree);
+        ProjectTreeDTO<FileNode> response = new ProjectTreeDTO<>(true,
+                "Project tree fetched successfully", tree);
+
+        return ResponseEntity.ok(response);
     }
 }
