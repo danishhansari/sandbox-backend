@@ -48,9 +48,6 @@ public class ProjectServiceImpl implements ProjectService {
         return projectId;
     }
 
-
-
-
     public FileNode buildTree(File file, String relativePath) {
         FileNode node = new FileNode(
                 file.getName(),
